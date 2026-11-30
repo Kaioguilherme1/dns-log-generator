@@ -1,61 +1,63 @@
 # dns-log-generator
 
-Simulador estocástico e determinístico em Python para geração de tráfego DNS benigno realista no formato nativo de `query logging` do **ISC BIND 9**.
+**Language:** **English** | [Português (BR)](README.pt-BR.md)
 
-Desenvolvido no âmbito do Trabalho de Conclusão de Curso (DCC/UFRR) *"Detecção de Ataques NXDOMAIN Flood em Servidores DNS Utilizando Isolation Forest"* para produzir a linha de base de **48 horas contínuas** (89,17 milhões de consultas brutas de 25.000 clientes), podendo ser utilizado de forma independente em pesquisas e testes de carga em servidores DNS.
+Deterministic stochastic Python simulator for generating realistic benign DNS traffic in the native **ISC BIND 9** `query logging` format.
+
+Developed as part of the Undergraduate Thesis (DCC/UFRR, Brazil) *"Detection of NXDOMAIN Flood Attacks in DNS Servers Using Isolation Forest"* (*Detecção de Ataques NXDOMAIN Flood em Servidores DNS Utilizando Isolation Forest*) to produce the **48-hour continuous baseline** (`89.17M` raw queries from `25,000` simulated clients). It can also be used independently for DNS anomaly detection research and resolver stress testing.
 
 ---
 
-## Ecossistema do Experimento
+## Experiment Ecosystem
 
-Se você deseja apenas **reproduzir o experimento e os gráficos do TCC sem gerar ~12 GB de logs do zero**, o dataset pronto já está publicado no Kaggle:
+If you only want to **reproduce the thesis experiments and figures without generating ~12 GB of logs from scratch**, the pre-built dataset is already published on Kaggle:
 
-| Componente | Onde encontrar | Uso recomendado |
+| Component | Location | Recommended Use |
 | :--- | :--- | :--- |
-| **Dataset Completo (Kaggle)** | [kaioguilherme/dns-nxdomain-flood-benign-48h](https://www.kaggle.com/datasets/kaioguilherme/dns-nxdomain-flood-benign-48h) · DOI [`10.34740/KAGGLE/DSV/22300671`](https://doi.org/10.34740/KAGGLE/DSV/22300671) | Baixar diretamente `benigno_unificado.log` (11,94 GB), `ataques_unificados.log` ou `dns_eventos_estruturados_48h.csv.gz`. |
-| **Pipeline de Detecção e Gráficos** | [Kaioguilherme1/nxdomain-flood-iforest-tcc](https://github.com/Kaioguilherme1/nxdomain-flood-iforest-tcc) | Treinar o *Isolation Forest*, rodar a comparação com *Nadler et al. (2019)* e gerar as figuras/tabelas do TCC. |
-| **Este Repositório (`dns-log-generator`)** | Código-fonte atual | Reproduzir ou customizar do zero a geração estocástica de tráfego DNS benigno em formato BIND 9. |
+| **Complete Dataset (Kaggle)** | [kaioguilherme/dns-nxdomain-flood-benign-48h](https://www.kaggle.com/datasets/kaioguilherme/dns-nxdomain-flood-benign-48h) · DOI [`10.34740/KAGGLE/DSV/22300671`](https://doi.org/10.34740/KAGGLE/DSV/22300671) | Download `benigno_unificado.log` (`11.94 GB`), `ataques_unificados.log`, or `dns_eventos_estruturados_48h.csv.gz` directly. |
+| **Detection Pipeline & Figures** | [Kaioguilherme1/nxdomain-flood-iforest-tcc](https://github.com/Kaioguilherme1/nxdomain-flood-iforest-tcc) | Train the *One-Class Isolation Forest*, run the *Nadler et al. (2019)* baseline comparison, and generate all thesis figures/tables. |
+| **This Repository (`dns-log-generator`)** | Current source code | Reproduce or customize stochastic benign DNS `query log` generation in BIND 9 format from scratch. |
 
 ---
 
-## Principais Características
+## Key Features
 
-* **Determinismo Científico:** Controlado por semente única (`SEED = 129547711` em `config/config.py`), garantindo a mesma sequência de clientes, IPs, portas e consultas em qualquer execução.
-* **População e Perfis Comportamentais:** Emula `25.000` clientes na sub-rede `10.0.0.0/16` distribuídos em 5 perfis (`config/profiles.yaml`: `student_user` 25%, `office_employee` 25%, `home_user` 25%, `casual_mobile_user` 20% e `devops_engineer` 5%), reproduzindo ciclo circadiano (madrugada, transição e horário comercial).
-* **Distribuição Realista de Domínios e Consultas:** Utiliza rankings consolidados do **Cloudflare Radar** (`datasets/`) com seleção ponderada aproximando a **Lei de Zipf** e proporções empíricas de tipos de registro (`A` 64,0%, `AAAA` 21,0%, `MX` 3,1%, `CNAME` 2,7%, `NS` 2,0%, `PTR` 2,0%, `TXT` 1,1%).
-* **Ruído Operacional Configurável:** Emula eventos benignos imperfeitos típicos de produção (`2%` de *timeouts*, `1%` de detecção de *loop*, `1%` de *cache denied* e `nxdomain_probability` por perfil).
-* **Formato Nativo ISC BIND 9:** Registra linhas compatíveis diretamente com *parsers* padrão de `query logs` (`DD-Mon-YYYY HH:MM:SS.mmm client @0x... IP#PORT (DOMAIN): query: DOMAIN IN QTYPE +E(0) (192.168.0.10)`).
+* **Scientific Determinism:** Controlled by a single global seed (`SEED = 129547711` in `config/config.py`), ensuring the exact same sequence of clients, IPs, ports, and queries across runs.
+* **Population & Behavioral Profiles:** Emulates `25,000` clients in `10.0.0.0/16` distributed across 5 profiles (`config/profiles.yaml`: `student_user` 25%, `office_employee` 25%, `home_user` 25%, `casual_mobile_user` 20%, `devops_engineer` 5%), reproducing realistic circadian cycles (late night, transition, and business hours).
+* **Realistic Domain & Record Distributions:** Uses **Cloudflare Radar** top-100 domain rankings (`datasets/`) with weighted random selection approximating **Zipf's Law**, plus empirical DNS record-type proportions (`A` 64.0%, `AAAA` 21.0%, `MX` 3.1%, `CNAME` 2.7%, `NS` 2.0%, `PTR` 2.0%, `TXT` 1.1%).
+* **Configurable Operational Noise:** Emulates benign production imperfections (`2%` timeouts, `1%` resolution loops, `1%` cache denied, and per-profile `nxdomain_probability`).
+* **Native ISC BIND 9 Format:** Outputs lines directly compatible with standard `query log` parsers (`DD-Mon-YYYY HH:MM:SS.mmm client @0x... IP#PORT (DOMAIN): query: DOMAIN IN QTYPE +E(0) (192.168.0.10)`).
 
 ---
 
-## Estrutura do Repositório
+## Repository Structure
 
 ```text
 dns-log-generator/
 ├── config/
-│   ├── config.py            # Parâmetros globais (TOTAL_USERS, SIMULATION_HOURS, SEED)
-│   ├── domain_list.json     # Lista ponderada de domínios e subdomínios
-│   └── profiles.yaml        # Perfis comportamentais, janelas ativas e probabilidades
+│   ├── config.py            # Global parameters (TOTAL_USERS, SIMULATION_HOURS, SEED)
+│   ├── domain_list.json     # Weighted domain and subdomain list
+│   └── profiles.yaml        # Behavioral profiles, active time windows, probabilities
 ├── core/
-│   ├── log_formatter.py     # Formatação exata de linhas de log ISC BIND 9
-│   ├── logger.py            # Gerenciador de logs e rotação
-│   ├── test_user.py         # Script de validação rápida de usuário e determinismo
-│   ├── user.py              # Máquina de eventos de cada cliente simulado
-│   ├── user_manager.py      # Instanciação determinística da população de clientes
-│   └── utils.py             # Utilitários probabilísticos (seleção ponderada)
-├── datasets/                # Amostras CSV do Cloudflare Radar + script de normalização
+│   ├── log_formatter.py     # Exact ISC BIND 9 query log line formatter
+│   ├── logger.py            # Log manager and rotation
+│   ├── test_user.py         # Quick validation script for user behavior & determinism
+│   ├── user.py              # Event state machine for each simulated client
+│   ├── user_manager.py      # Deterministic client population instantiation
+│   └── utils.py             # Probabilistic utilities (weighted selection)
+├── datasets/                # Cloudflare Radar CSV samples + normalization script
 ├── test/
-│   └── test_generator.py    # Suíte de testes automatizados (pytest)
-├── logs/                    # Diretório de saída dos logs gerados (dns_events.log)
-├── main.py                  # Ponto de entrada da simulação (fila de prioridade / heap)
-└── requirements.txt         # Dependências Python (PyYAML e pytest)
+│   └── test_generator.py    # Automated test suite (pytest)
+├── logs/                    # Output directory for generated logs (dns_events.log)
+├── main.py                  # Simulation entry point (priority queue / heap)
+└── requirements.txt         # Python dependencies (PyYAML, pytest)
 ```
 
 ---
 
-## Como Executar
+## How to Run
 
-### 1. Clonar e instalar dependências
+### 1. Clone and install dependencies
 ```bash
 git clone https://github.com/Kaioguilherme1/dns-log-generator.git
 cd dns-log-generator
@@ -65,29 +67,29 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Validar instalação e determinismo (testes rápidos)
+### 2. Validate installation and determinism
 ```bash
 pytest -v
 python3 core/test_user.py
 ```
 
-### 3. Gerar os logs DNS
-* **Teste rápido (opcional):** Antes de rodar a simulação completa de 48h (~11,94 GB / ~89M de linhas), você pode editar temporariamente `TOTAL_USERS` (ex.: `100`) e `SIMULATION_HOURS` (ex.: `1`) em `config/config.py`.
-* **Execução oficial completa (`TOTAL_USERS = 25000`, `SIMULATION_HOURS = 48`, `SEED = 129547711`):**
+### 3. Generate DNS logs
+* **Quick test (optional):** Before running the full 48h simulation (`~11.94 GB` / `~89M` lines), you can temporarily adjust `TOTAL_USERS` (e.g., `100`) and `SIMULATION_HOURS` (e.g., `1`) in `config/config.py`.
+* **Official full execution (`TOTAL_USERS = 25000`, `SIMULATION_HOURS = 48`, `SEED = 129547711`):**
 ```bash
 python3 main.py
 ```
-Os registros serão gravados em `logs/dns_events.log` (com registro operacional em `logs/system.log`).
+Generated logs are written to `logs/dns_events.log` (with operational logs in `logs/system.log`).
 
 ---
 
-## Integração com o Pipeline do TCC
+## Integration with the Thesis Pipeline
 
-Se você acabou de baixar o dataset pronto no [Kaggle (`dns-nxdomain-flood-benign-48h`)](https://www.kaggle.com/datasets/kaioguilherme/dns-nxdomain-flood-benign-48h) (DOI [`10.34740/KAGGLE/DSV/22300671`](https://doi.org/10.34740/KAGGLE/DSV/22300671)) ou gerou `logs/dns_events.log` com este simulador, utilize o repositório **[nxdomain-flood-iforest-tcc](https://github.com/Kaioguilherme1/nxdomain-flood-iforest-tcc)** para realizar a preparação dos dados, extração de atributos em janelas de 30 s, treinamento do *Isolation Forest* e geração automática de todas as figuras e tabelas do TCC.
+Once you have downloaded the dataset from [Kaggle (`dns-nxdomain-flood-benign-48h`)](https://www.kaggle.com/datasets/kaioguilherme/dns-nxdomain-flood-benign-48h) (DOI [`10.34740/KAGGLE/DSV/22300671`](https://doi.org/10.34740/KAGGLE/DSV/22300671)) or generated `logs/dns_events.log` using this simulator, use **[nxdomain-flood-iforest-tcc](https://github.com/Kaioguilherme1/nxdomain-flood-iforest-tcc)** for 30s window feature extraction, *Isolation Forest* training, and full reproduction of all thesis figures and tables.
 
 ---
 
-## Como Citar o Dataset
+## How to Cite the Dataset
 
 ```bibtex
 @misc{kaio_guilherme_ferraz_de_sousa_silva_2026,
