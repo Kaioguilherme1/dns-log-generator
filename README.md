@@ -89,15 +89,8 @@ Once you have downloaded the dataset from [Kaggle (`dns-nxdomain-flood-benign-48
 
 ---
 
-## How to Cite the Dataset
+## How to Cite the Dataset (IEEE Format)
 
-```bibtex
-@misc{kaio_guilherme_ferraz_de_sousa_silva_2026,
-  title     = {DNS NXDOMAIN Flood & Benign Traffic Dataset (48h)},
-  url       = {https://www.kaggle.com/dsv/22300671},
-  doi       = {10.34740/KAGGLE/DSV/22300671},
-  publisher = {Kaggle},
-  author    = {Kaio Guilherme Ferraz de Sousa Silva},
-  year      = {2026}
-}
+```text
+K. G. F. de S. Silva, "DNS NXDOMAIN Flood & Benign Traffic Dataset (48h)," Kaggle, 2026, doi: 10.34740/KAGGLE/DSV/22300671. [Online]. Available: https://www.kaggle.com/dsv/22300671
 ```
